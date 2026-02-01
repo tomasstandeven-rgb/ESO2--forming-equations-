@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Forming Equations</title>
+
+  <style>
+    /* ============================================================
+      THEME TOKENS
+    ============================================================ */
+    :root {
+      --top-bar-bg: #34495e;
+      --bottom-bar-bg: #2c3e50;
+      --page-bg: #f7f4e9;
+
+      --card-bg: #ffffff;
+      --card-border: #1f7ed0;
+
+      --text-main: #1f2933;
+      --text-muted: #ecf0f1;
+
+      --pill-blue: #3498db;
+      --pill-green: #27ae60;
+      --pill-red: #e74c3c;
+      --pill-purple: #8e44ad;
+      --pill-yellow: #f1c40f;
+      --pill-orange: #e67e22;
+
+      --toolbar-icon-bg: #f1c40f;
+      --toolbar-icon-border: #e0a708;
+
+      --shadow-soft: 0 6px 18px rgba(0, 0, 0, 0.12);
+      --radius-card: 18px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--page-bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ============================================================
+      TOP BAR
+    ============================================================ */
+    .top-bar {
+      background: var(--top-bar-bg);
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      font-size: 14px;
+    }
+    .top-left { display: flex; flex-direction: column; gap: 6px; }
+    .meta-row { display: flex; align-items: baseline; gap: 6px; }
+    .meta-label { font-weight: 600; opacity: 0.9; }
+    .meta-value {
+      border-bottom: 2px solid rgba(236, 240, 241, 0.7);
+      padding-bottom: 2px;
+      font-weight: 500;
+    }
+    .top-right { display: flex; align-items: center; gap: 18px; font-weight: 500; }
+    .page-info { white-space: nowrap; }
+
+    .slide-select-wrapper { position: relative; }
+    .slide-select {
+      padding: 6px 28px 6px 10px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      background: #ffffff;
+      color: #333;
+      appearance: none;
+    }
+    .slide-select-wrapper::after {
+      content: "▾";
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      pointer-events: none;
+      color: #555;
+    }
+
+    /* ============================================================
+      MAIN CONTENT AREA
+    ============================================================ */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 40px 24px 40px;
+      gap: 18px;
+      position: relative;
+    }
+
+    /* ============================================================
+      CARD COMPONENT
+    ============================================================ */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      max-width: 900px;
+      width: 100%;
+      padding: 26px 34px 30px;
+    }
+
+    .card h1 {
+      font-size: 30px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      color: #2c3e50;
+    }
+
+    .card p { font-size: 18px; line-height: 1.6; }
+
+    .example-card p { font-size: 16px; line-height: 1.55; }
+
+    .bullets {
+      margin-top: 8px;
+      padding-left: 18px;
+      font-size: 18px;
+      line-height: 1.6;
+    }
+    .bullets li { margin: 6px 0; }
+
+    /* ============================================================
+      CORE KNOWLEDGE LAYOUT
+    ============================================================ */
+    .core-knowledge-container {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .core-left {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      padding: 26px 34px 30px;
+    }
+
+    .core-left h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      color: #2c3e50;
+    }
+
+    /* Two purple boxes underneath */
+    .purple-boxes-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    .purple-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid #9b59b6;
+      box-shadow: var(--shadow-soft);
+      padding: 20px 28px;
+    }
+
+    .purple-box h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .purple-box .question-content {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 36px;
+      line-height: 1.3;
+    }
+
+    .purple-box .worked-solution {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 32px;
+      line-height: 1.5;
+    }
+
+    /* Green border for worked example box */
+    .green-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid #27ae60;
+      box-shadow: var(--shadow-soft);
+      padding: 20px 28px;
+    }
+
+    .green-box h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .green-box .worked-solution {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 32px;
+      line-height: 1.5;
+    }
+
+    /* Wider boxes for slide 9 */
+    .purple-boxes-container-wide {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      margin-top: 18px;
+    }
+
+    /* Aligned equations */
+    .equation-aligned {
+      display: grid;
+      grid-template-columns: auto auto auto;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: start;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 32px;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+
+    .equation-aligned .eq-left {
+      text-align: right;
+      justify-self: end;
+    }
+
+    .equation-aligned .eq-equals {
+      text-align: center;
+      justify-self: center;
+    }
+
+    .equation-aligned .eq-right {
+      text-align: left;
+      justify-self: start;
+    }
+
+    /* ============================================================
+      SLIDE 2/3/4 LAYOUT
+    ============================================================ */
+    .slide2-full-width {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    .slide2-top-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      padding: 26px 34px 30px;
+      margin-bottom: 18px;
+    }
+
+    .slide2-top-box h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      color: #2c3e50;
+    }
+
+    .slide2-top-box p {
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .slide2-container {
+      display: grid;
+      grid-template-columns: 500px 1fr;
+      gap: 30px;
+    }
+
+    .work-space {
+      background: transparent;
+      min-height: 400px;
+    }
+
+    .white-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      padding: 26px 34px 30px;
+      max-width: 500px;
+    }
+
+    .white-box h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 14px;
+    }
+
+    .white-box .question-text {
+      font-size: 22px;
+      line-height: 1.8;
+    }
+
+    /* ============================================================
+      SLIDE 3/4 - BLUE BOX ON RIGHT
+    ============================================================ */
+    .slide-whiteboard-container {
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .blue-box {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      padding: 26px 34px 30px;
+    }
+
+    .blue-box h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 14px;
+    }
+
+    .blue-box .question-text {
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    /* ============================================================
+      MATH TYPOGRAPHY
+    ============================================================ */
+    .math { font-size: 52px; line-height: 1.25; }
+    .math i { font-style: italic; }
+    .math sup { font-size: 60%; vertical-align: super; }
+
+    .equation-line {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin: 22px 0;
+    }
+
+    /* ============================================================
+      WORKED EXAMPLE GRID LAYOUT
+    ============================================================ */
+    .worked-example {
+      display: grid;
+      grid-template-columns: auto auto auto;
+      gap: 8px 20px;
+      align-items: baseline;
+      justify-content: start;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 36px;
+      line-height: 1.4;
+      margin-top: 12px;
+    }
+
+    .worked-example .lhs {
+      text-align: right;
+      justify-self: end;
+      color: #000000;
+    }
+
+    .worked-example .sign {
+      text-align: center;
+      justify-self: center;
+      min-width: 40px;
+      color: #000000;
+    }
+
+    .worked-example .rhs {
+      text-align: left;
+      justify-self: start;
+      color: #000000;
+    }
+
+    .worked-example .operation {
+      font-size: 28px;
+      color: #e74c3c;
+    }
+
+    /* ============================================================
+      TWO COLUMN TEACHER EXAMPLES
+    ============================================================ */
+    .teacher-examples-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      max-width: 1100px;
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .teacher-example-col {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      border: 3px solid var(--card-border);
+      box-shadow: var(--shadow-soft);
+      padding: 20px 28px;
+    }
+
+    .teacher-example-col h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin-bottom: 12px;
+    }
+
+    /* ============================================================
+      QUESTION LABELS
+    ============================================================ */
+    .q-label {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: #2c3e50;
+      width: 44px;
+      text-align: right;
+      flex: 0 0 auto;
+    }
+
+    /* ============================================================
+      MINI-WHITEBOARD (2x2 GRID - SPLIT INTO TWO SLIDES)
+    ============================================================ */
+    .questions-grid {
+      max-width: 900px;
+      width: 100%;
+      padding: 0 34px;
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: 120px;
+      row-gap: 160px;
+      justify-items: start;
+    }
+
+    .q-block {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 52px;
+      line-height: 1.25;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    /* ============================================================
+      EXAMPLE SLIDES (ROW LAYOUT)
+    ============================================================ */
+    .questions-rows {
+      max-width: 900px;
+      width: 100%;
+      padding: 0 34px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 70px;
+    }
+
+    .q-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .q-content {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .q-main {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 52px;
+      line-height: 1.25;
+    }
+
+    .q-sub {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 34px;
+      line-height: 1.25;
+    }
+
+    .q-row.placeholder { opacity: 0; pointer-events: none; }
+
+    /* ============================================================
+      FINAL REVIEW SLIDE
+    ============================================================ */
+    .review-slide {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .review-title {
+      border: 3px solid #f59e0b;
+      background: #fff7ed;
+      color: #c2410c;
+      font-size: 26px;
+      font-weight: 900;
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .review-box {
+      border: 3px solid #3b82f6;
+      background: #ffffff;
+      padding: 16px 18px;
+      border-radius: 12px;
+      font-size: 18px;
+      line-height: 1.5;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .review-box strong { font-weight: 900; }
+
+    .review-example {
+      margin-top: 8px;
+      text-align: center;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .apply-task {
+      border: 3px solid #16a34a;
+      background: #ecfdf5;
+      padding: 20px 18px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-soft);
+      width: 100%;
+      max-width: 900px;
+      text-align: center;
+    }
+    .apply-task h2 {
+      color: #166534;
+      font-size: 32px;
+      margin-bottom: 8px;
+      font-weight: 900;
+    }
+    .apply-task p {
+      font-size: 20px;
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    /* ============================================================
+      PERIMETER DIAGRAMS
+    ============================================================ */
+    .perimeter-diagram {
+      margin: 20px auto;
+      text-align: center;
+    }
+
+    .perimeter-diagram .perimeter-label {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .perimeter-shape {
+      position: relative;
+      margin: 0 auto;
+      border: 4px solid #3498db;
+      background: #ecf0f1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .perimeter-shape.square {
+      width: 200px;
+      height: 200px;
+    }
+
+    .perimeter-shape.rectangle {
+      width: 300px;
+      height: 180px;
+    }
+
+    /* Smaller rectangle for Slide 9 */
+    .perimeter-shape.rectangle-small {
+      width: 240px;
+      height: 140px;
+    }
+
+    .side-label {
+      position: absolute;
+      font-size: 28px;
+      font-weight: 700;
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    .side-label.bottom {
+      bottom: -45px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .side-label.right {
+      right: -100px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .side-label.left {
+      left: -80px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* Spacer for vertical space */
+    .vertical-spacer {
+      height: 30px;
+    }
+
+    /* ============================================================
+      TIMER WIDGET
+    ============================================================ */
+    .timer-widget {
+      position: absolute;
+      left: 24px;
+      top: 110px;
+      width: 260px;
+      background: #111;
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.18);
+      border: 3px solid #0ea5e9;
+      user-select: none;
+      z-index: 5;
+      cursor: grab;
+    }
+    .timer-widget:active { cursor: grabbing; }
+
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 48px;
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .timer-btn {
+      background: #2d9cdb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .timer-btn:active { transform: translateY(1px); }
+    .timer-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .timer-inputs label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+    }
+    .timer-inputs input {
+      width: 56px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.25);
+      outline: none;
+      font-weight: 800;
+      text-align: center;
+      background: #fff;
+      color: #111;
+    }
+
+    /* ============================================================
+      DRAWING CANVAS OVERLAY
+    ============================================================ */
+    #drawCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+      BOTTOM TOOLBAR - UPDATED STYLES
+    ============================================================ */
+    .toolbar {
+      background: var(--bottom-bar-bg);
+      color: var(--text-muted);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tool-button, .pill-button {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    
+    /* CIRCULAR PEN BUTTON STYLES */
+    .pen-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.1s;
+      border: 3px solid transparent;
+    }
+    
+    .pen-circle:hover {
+      transform: translateY(-2px);
+    }
+    
+    .pen-circle:active {
+      transform: translateY(0);
+    }
+    
+    .pen-circle.active {
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 2px #f1c40f, 0 3px 8px rgba(0,0,0,0.3);
+    }
+    
+    #blackPenBtn {
+      background: #1a1a1a;
+    }
+    
+    #greenPenBtn {
+      background: #27ae60;
+    }
+    
+    #redPenBtn {
+      background: #e74c3c;
+    }
+    
+    #highlighterBtn {
+      background: #ffeb3b;
+    }
+    
+    #eraserBtn {
+      background: #ecf0f1;
+    }
+    
+    .tool-button {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #1f4b6f;
+      color: #ecf0f1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .tool-button.square-active {
+      width: 40px;
+      border-radius: 12px;
+      background: var(--toolbar-icon-bg);
+      color: #2c3e50;
+      border: 2px solid var(--toolbar-icon-border);
+      font-size: 18px;
+    }
+    .tool-button.disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+
+    .pill-button {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .pill-blue { background: var(--pill-blue); color: #ecf0f1; }
+    .pill-red { background: var(--pill-red); color: #ffffff; }
+    .pill-purple { background: var(--pill-purple); color: #ecf0f1; }
+    .pill-green { background: var(--pill-green); color: #ecf0f1; }
+    .pill-orange { background: var(--pill-orange); color: #ffffff; }
+    .toolbar-spacer { flex: 1; }
+
+    .wrap-ans {
+      display: inline-block;
+      max-width: 540px;
+      vertical-align: top;
+    }
+
+    .hidden { display: none; }
+
+    /* ============================================================
+      RESPONSIVE BEHAVIOR
+    ============================================================ */
+    @media (max-width: 1100px) {
+      .teacher-examples-container {
+        grid-template-columns: 1fr;
+      }
+      .purple-boxes-container {
+        grid-template-columns: 1fr;
+      }
+      .purple-boxes-container-wide {
+        grid-template-columns: 1fr;
+      }
+      .slide2-container {
+        grid-template-columns: 1fr;
+      }
+      .slide-whiteboard-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .timer-widget {
+        position: static;
+        width: 100%;
+        max-width: 360px;
+        margin-bottom: 14px;
+        cursor: default;
+      }
+      .questions-grid {
+        grid-template-columns: 1fr;
+        row-gap: 70px;
+        column-gap: 0;
+      }
+      .math, .q-block { font-size: 42px; }
+      .q-main { font-size: 42px; }
+      .q-sub { font-size: 30px; }
+    }
+  </style>
+
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(','\\)'], ['$', '$']] }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  <header class="top-bar">
+    <div class="top-left">
+      <div class="meta-row">
+        <span class="meta-label">Date:</span>
+        <span class="meta-value">01/02/2026</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Title:</span>
+        <span class="meta-value">Forming Equations</span>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <span class="page-info" id="pageInfo">Slide 1 of 13</span>
+      <div class="slide-select-wrapper">
+        <select class="slide-select" id="slideSelect"></select>
+      </div>
+    </div>
+  </header>
+
+  <main class="content">
+    <div id="timerWidget" class="timer-widget hidden">
+      <div id="timerDisplay" class="timer-display">01:00</div>
+      <div class="timer-controls">
+        <button id="timerStart" class="timer-btn">Start</button>
+        <button id="timerPause" class="timer-btn">Pause</button>
+        <button id="timerReset" class="timer-btn">Reset</button>
+      </div>
+      <div class="timer-inputs">
+        <label>Min: <input id="timerMin" type="number" min="0" max="999" value="1"></label>
+        <label>Sec: <input id="timerSec" type="number" min="0" max="59" value="0"></label>
+      </div>
+    </div>
+
+    <div id="slideMount" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:18px;"></div>
+
+    <canvas id="drawCanvas"></canvas>
+  </main>
+
+  <footer class="toolbar">
+    <div class="toolbar-left">
+      <button id="fullscreenBtn" class="tool-button square-active">⤢</button>
+      <button id="prevBtn" class="tool-button disabled">←</button>
+      <button id="nextBtn" class="tool-button">→</button>
+
+      <button id="blackPenBtn" class="pen-circle" title="Black Pen">✏️</button>
+      <button id="greenPenBtn" class="pen-circle" title="Green Pen">✏️</button>
+      <button id="redPenBtn" class="pen-circle" title="Red Pen">✏️</button>
+      <button id="highlighterBtn" class="pen-circle" title="Yellow Highlighter">🖍</button>
+      <button id="eraserBtn" class="pen-circle" title="Eraser">⚪</button>
+
+      <button id="penSizeBtn" class="pill-button pill-blue">Pen size: Medium ▾</button>
+      <button id="eraserSizeBtn" class="pill-button pill-blue">Eraser size: Medium ▾</button>
+      <button id="clearBtn" class="pill-button pill-red">Clear</button>
+    </div>
+
+    <div class="toolbar-spacer"></div>
+
+    <div class="toolbar-right">
+    </div>
+  </footer>
+
+  <script>
+    /* ============================================================
+      CONFIG
+    ============================================================ */
+    const CONFIG = {
+      useStructuredSteps: true,
+      fallbackStringParser: false
+    };
+
+    /* ============================================================
+      DOM HOOKS
+    ============================================================ */
+    const slideMount = document.getElementById('slideMount');
+    const slideSelect = document.getElementById('slideSelect');
+    const pageInfo = document.getElementById('pageInfo');
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const timerWidget = document.getElementById('timerWidget');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerStartBtn = document.getElementById('timerStart');
+    const timerPauseBtn = document.getElementById('timerPause');
+    const timerResetBtn = document.getElementById('timerReset');
+    const timerMinInput = document.getElementById('timerMin');
+    const timerSecInput = document.getElementById('timerSec');
+
+    /* ============================================================
+      SLIDE TYPE LAYOUT HELPERS
+    ============================================================ */
+    function renderCoreKnowledge(title, bulletPoints, questionContent, solutionContent, wideBoxes = false) {
+      const containerClass = wideBoxes ? 'purple-boxes-container-wide' : 'purple-boxes-container';
+      return `
+        <section class="core-knowledge-container">
+          <div class="core-left">
+            <h1>${title}</h1>
+            <ul class="bullets">
+              ${bulletPoints.map(bullet => `<li>${bullet}</li>`).join('')}
+            </ul>
+          </div>
+          
+          <div class="${containerClass}">
+            <div class="purple-box">
+              <h2>Question</h2>
+              <div class="question-content">
+                ${questionContent}
+              </div>
+            </div>
+            
+            <div class="green-box">
+              <h2>Worked Example</h2>
+              <div class="worked-solution">
+                ${solutionContent}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTwoColumnExamples(exampleA, exampleB) {
+      return `
+        <div class="teacher-examples-container">
+          <div class="teacher-example-col">
+            <h2>${exampleA.title}</h2>
+            ${exampleA.content}
+          </div>
+          <div class="teacher-example-col">
+            <h2>${exampleB.title}</h2>
+            ${exampleB.content}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+      SLIDE DECK DATA
+    ============================================================ */
+    const slides = [
+      // Slide 1
+      {
+        timer: null,
+        render: () => renderCoreKnowledge(
+          'Core Knowledge: Expressions and Equations',
+          [
+            'An <strong>algebraic expression</strong> contains numbers, variables, and operations, but has no equals sign.',
+            'An <strong>equation</strong> has an equals sign and shows that two expressions are equal.',
+            'To form an equation from a word problem: choose a variable for the unknown, write expressions for each part, and use the total to create an equation.'
+          ],
+          `Andy has \\(x\\) pence.<br>
+          Kelly has 7 pence more than Andy.<br>
+          Georgia has 9 pence less than Andy.<br>
+          The total amount of money they have is £1.48`,
+          
+          `<strong>Expressions:</strong><br>
+          Andy: \\(x\\)<br>
+          Kelly: \\(x + 7\\)<br>
+          Georgia: \\(x - 9\\)<br><br>
+          <strong>Equation:</strong><br>
+          <div class="equation-aligned">
+            <div class="eq-left">\\(x + (x + 7) + (x - 9)\\)</div>
+            <div class="eq-equals">\\(=\\)</div>
+            <div class="eq-right">148</div>
+            <div class="eq-left">\\(3x - 2\\)</div>
+            <div class="eq-equals">\\(=\\)</div>
+            <div class="eq-right">148</div>
+          </div>`
+        )
+      },
+
+      // Slide 2
+      {
+        timer: null,
+        render: () => `
+          <section class="slide2-full-width">
+            <div class="slide2-top-box">
+              <h1>Example</h1>
+              <p>Write an expression for each person's age in terms of \\(x\\).<br>
+              Write an equation in terms of \\(x\\).</p>
+            </div>
+            
+            <div class="slide2-container">
+              <div class="white-box">
+                <h2>Question</h2>
+                <div class="question-text">
+                  Alan is \\(x\\) years old.<br>
+                  Barry is ten years younger than Alan.<br>
+                  Kevin is double Alan's age.<br>
+                  The sum of their ages is 54.
+                </div>
+              </div>
+              
+              <div class="work-space"></div>
+            </div>
+          </section>
+        `
+      },
+
+      // Slide 3
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="slide2-full-width">
+            <div class="slide2-top-box">
+              <h1>Mini Whiteboards</h1>
+              <p>Write an expression for each farmer stating how many sheep they have in terms of \\(x\\).<br>
+              Write an equation in terms of \\(x\\).</p>
+            </div>
+            
+            <div class="slide2-container">
+              <div class="white-box">
+                <h2>Question</h2>
+                <div class="question-text">
+                  Farmer Jones has \\(x\\) sheep.<br>
+                  Farmer Smith has 100 more sheep than Farmer Jones.<br>
+                  Farmer White has twice as many sheep as Farmer Jones.<br>
+                  In total there are 2500 sheep.
+                </div>
+              </div>
+              
+              <div class="work-space"></div>
+            </div>
+          </section>
+        `
+      },
+
+      // Slide 4
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="slide2-full-width">
+            <div class="slide2-top-box">
+              <h1>Mini Whiteboards</h1>
+              <p>Form an equation in terms of \\(x\\).</p>
+            </div>
+            
+            <div class="slide2-container">
+              <div class="white-box">
+                <h2>Question</h2>
+                <div class="question-text">
+                  The sum of three consecutive numbers is 51.
+                </div>
+              </div>
+              
+              <div class="work-space"></div>
+            </div>
+          </section>
+        `
+      },
+
+      // Slide 5
+      {
+        timer: null,
+        render: () => renderCoreKnowledge(
+          'Core Knowledge: Using Perimeter Knowledge',
+          [
+            'Sometimes when forming expressions or equations, we need to use existing knowledge from other areas of mathematics, such as our knowledge of area or perimeter.',
+            'Remember that the perimeter is the sum of all the sides of a shape.'
+          ],
+          `<strong>Part A:</strong> Given the following square, form an expression for the perimeter of the square.
+          <div class="perimeter-diagram">
+            <div class="perimeter-shape square">
+              <div class="side-label bottom">2x + 3</div>
+            </div>
+          </div>
+          <div class="vertical-spacer"></div>
+          <strong>Part B:</strong> Given that the perimeter is 36cm, write an equation in terms of \\(x\\).`,
+          
+          `<strong>Part A:</strong><br>
+          \\(4(2x + 3)\\)<br><br>
+          <strong>Part B:</strong><br>
+          \\(4(2x + 3) = 36\\)`
+        )
+      },
+
+      // Slide 6
+      {
+        timer: null,
+        render: () => `
+          <section class="card example-card">
+            <h1>Examples</h1>
+            <p>Part A: Form an expression in terms of \\(x\\) for the perimeter.<br>
+            Part B: Given that you now know the perimeter, write an equation.</p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: 'Example a)',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 4cm</div>
+                <div class="perimeter-shape square">
+                  <div class="side-label bottom">3x - 11</div>
+                </div>
+              </div>`
+            },
+            {
+              title: 'Example b)',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 20cm</div>
+                <div class="perimeter-shape square">
+                  <div class="side-label bottom">4x - 3</div>
+                </div>
+              </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 7
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Part A: Form an expression in terms of \\(x\\) for the perimeter.<br>
+            Part B: Given that you now know the perimeter, write an equation.</strong></p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: '1.',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 8cm</div>
+                <div class="perimeter-shape square">
+                  <div class="side-label bottom">2x - 3</div>
+                </div>
+              </div>`
+            },
+            {
+              title: '2.',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 42cm</div>
+                <div class="perimeter-shape square">
+                  <div class="side-label bottom">5x + 3</div>
+                </div>
+              </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 8
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Part A: Form an expression in terms of \\(x\\) for the perimeter.<br>
+            Part B: Given that you now know the perimeter, write an equation.</strong></p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: '3.',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 32cm</div>
+                <div class="perimeter-shape square">
+                  <div class="side-label bottom">3x + 2</div>
+                </div>
+              </div>`
+            },
+            {
+              title: '4.',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 16cm</div>
+                <div class="perimeter-shape square">
+                  <div class="side-label bottom">x + 1</div>
+                </div>
+              </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 9
+      {
+        timer: null,
+        render: () => renderCoreKnowledge(
+          'Core Knowledge: Rectangle Perimeters',
+          [
+            'For rectangles with different side lengths, remember that perimeter equals the sum of all four sides.',
+            'Identify the base and height expressions, then form an equation using the given perimeter.',
+            'Simplify by combining like terms before solving.'
+          ],
+          `<strong>Part A:</strong> Find the expression for the perimeter.
+          <div class="perimeter-diagram">
+            <div class="perimeter-shape rectangle-small">
+              <div class="side-label bottom">5x - 1</div>
+              <div class="side-label right">4x + 3</div>
+            </div>
+          </div>
+          <div class="vertical-spacer"></div>
+          <div class="vertical-spacer"></div>
+          <strong>Part B:</strong> Given that the perimeter is 40cm, find the equation.`,
+          
+          `<strong>Part A:</strong><br>
+          \\(2(5x - 1) + 2(4x + 3)\\)<br><br>
+          <strong>Part B:</strong><br>
+          \\(2(5x - 1) + 2(4x + 3) = 40\\)`,
+          true
+        )
+      },
+
+      // Slide 10
+      {
+        timer: null,
+        render: () => `
+          <section class="card example-card">
+            <h1>Examples</h1>
+            <p>Part A: Find the expression for the perimeter.<br>
+            Part B: Find the equation.</p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: 'Example a)',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 29cm</div>
+                <div class="perimeter-shape rectangle">
+                  <div class="side-label bottom">2x - 2</div>
+                  <div class="side-label right">7x + 3</div>
+                </div>
+              </div>`
+            },
+            {
+              title: 'Example b)',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 44cm</div>
+                <div class="perimeter-shape rectangle">
+                  <div class="side-label bottom">3x + 4</div>
+                  <div class="side-label right">5x - 3</div>
+                </div>
+              </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 11
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Part A: Find the expression for the perimeter.<br>
+            Part B: Find the equation.</strong></p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: '1.',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 50cm</div>
+                <div class="perimeter-shape rectangle">
+                  <div class="side-label bottom">4x + 1</div>
+                  <div class="side-label right">3x - 2</div>
+                </div>
+              </div>`
+            },
+            {
+              title: '2.',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 36cm</div>
+                <div class="perimeter-shape rectangle">
+                  <div class="side-label bottom">2x + 5</div>
+                  <div class="side-label right">x + 3</div>
+                </div>
+              </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 12 (NEW - another Mini Whiteboards)
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Part A: Find the expression for the perimeter.<br>
+            Part B: Find the equation.</strong></p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: '3.',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 60cm</div>
+                <div class="perimeter-shape rectangle">
+                  <div class="side-label bottom">6x - 3</div>
+                  <div class="side-label right">2x + 4</div>
+                </div>
+              </div>`
+            },
+            {
+              title: '4.',
+              content: `<div class="perimeter-diagram">
+                <div class="perimeter-label">Perimeter = 48cm</div>
+                <div class="perimeter-shape rectangle">
+                  <div class="side-label bottom">3x + 2</div>
+                  <div class="side-label right">4x - 1</div>
+                </div>
+              </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 13: Core Knowledge - Triangle Angles
+      {
+        timer: null,
+        render: () => renderCoreKnowledge(
+          'Core Knowledge: Triangle Angle Sum',
+          [
+            'The angles in a triangle always add up to 180°.',
+            'To form an equation involving triangle angles, write expressions for each angle and set their sum equal to 180.',
+            'Simplify the equation by combining like terms before solving.'
+          ],
+          `The sizes of the angles, in degrees, of a triangle are \\(2x + 9\\), \\(x + 13\\), and \\(x - 8\\).
+          <div style="text-align: center; margin: 25px 0;">
+            <svg width="500" height="220" viewBox="0 0 500 220">
+              <!-- Triangle -->
+              <polygon points="100,180 250,50 450,180" fill="none" stroke="#2c3e50" stroke-width="3"/>
+              
+              <!-- Blue arcs inside triangle at each vertex -->
+              <path d="M 255,65 A 20 20 0 0 0 240,75" fill="none" stroke="#3498db" stroke-width="2"/>
+              <path d="M 120,175 A 20 20 0 0 0 115,160" fill="none" stroke="#3498db" stroke-width="2"/>
+              <path d="M 430,175 A 20 20 0 0 1 435,160" fill="none" stroke="#3498db" stroke-width="2"/>
+              
+              <!-- Angle labels inside triangle -->
+              <text x="250" y="110" font-family="Times New Roman" font-size="24" font-style="italic" text-anchor="middle">2x + 9</text>
+              <text x="135" y="165" font-family="Times New Roman" font-size="24" font-style="italic" text-anchor="middle">x + 13</text>
+              <text x="410" y="165" font-family="Times New Roman" font-size="24" font-style="italic" text-anchor="middle">x - 8</text>
+            </svg>
+          </div>
+          Form an equation in terms of \\(x\\).`,
+          
+          `<strong>Equation:</strong><br>
+          <div class="equation-aligned">
+            <div class="eq-left">\\((2x + 9) + (x + 13) + (x - 8)\\)</div>
+            <div class="eq-equals">\\(=\\)</div>
+            <div class="eq-right">180</div>
+            <div class="eq-left">\\(4x + 14\\)</div>
+            <div class="eq-equals">\\(=\\)</div>
+            <div class="eq-right">180</div>
+          </div>`
+        )
+      },
+
+      // Slide 14: Examples - Triangle Angles
+      {
+        timer: null,
+        render: () => `
+          <section class="card example-card">
+            <h1>Examples</h1>
+            <p>Form an equation in terms of \\(x\\).</p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: 'Example a)',
+              content: `
+                <p style="font-size: 18px; margin-bottom: 15px;">The angles of a triangle are \\(3x\\), \\(x + 20\\), and \\(2x - 10\\).</p>
+                <div style="text-align: center;">
+                  <svg width="400" height="200" viewBox="0 0 400 200">
+                    <polygon points="80,170 200,40 360,170" fill="none" stroke="#2c3e50" stroke-width="3"/>
+                    
+                    <!-- Blue arcs inside triangle at each vertex -->
+                    <path d="M 205,55 A 20 20 0 0 0 190,65" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 100,165 A 20 20 0 0 0 95,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 340,165 A 20 20 0 0 1 345,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    
+                    <!-- Angle labels inside triangle -->
+                    <text x="200" y="90" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">3x</text>
+                    <text x="110" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">x + 20</text>
+                    <text x="330" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">2x - 10</text>
+                  </svg>
+                </div>`
+            },
+            {
+              title: 'Example b)',
+              content: `
+                <p style="font-size: 18px; line-height: 1.6; margin-top: 40px;">
+                  In a triangle, the largest angle is three times as large as the smallest angle, and the middle angle is twice as large as the smallest angle.
+                </p>`
+            }
+          )}
+        `
+      },
+
+      // Slide 15: Mini Whiteboards - Triangle Angles (Set 1)
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Form an equation in terms of \\(x\\).</strong></p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: '1.',
+              content: `
+                <p style="font-size: 18px; margin-bottom: 15px;">The angles of a triangle are \\(5x\\), \\(3x + 10\\), and \\(2x - 10\\).</p>
+                <div style="text-align: center;">
+                  <svg width="400" height="200" viewBox="0 0 400 200">
+                    <polygon points="80,170 200,40 360,170" fill="none" stroke="#2c3e50" stroke-width="3"/>
+                    
+                    <!-- Blue arcs inside triangle at each vertex -->
+                    <path d="M 205,55 A 20 20 0 0 0 190,65" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 100,165 A 20 20 0 0 0 95,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 340,165 A 20 20 0 0 1 345,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    
+                    <!-- Angle labels inside triangle -->
+                    <text x="200" y="90" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">5x</text>
+                    <text x="110" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">3x + 10</text>
+                    <text x="330" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">2x - 10</text>
+                  </svg>
+                </div>`
+            },
+            {
+              title: '2.',
+              content: `
+                <p style="font-size: 18px; margin-bottom: 15px;">The angles of a triangle are \\(x + 30\\), \\(2x + 20\\), and \\(3x - 20\\).</p>
+                <div style="text-align: center;">
+                  <svg width="400" height="200" viewBox="0 0 400 200">
+                    <polygon points="80,170 200,40 360,170" fill="none" stroke="#2c3e50" stroke-width="3"/>
+                    
+                    <!-- Blue arcs inside triangle at each vertex -->
+                    <path d="M 205,55 A 20 20 0 0 0 190,65" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 100,165 A 20 20 0 0 0 95,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 340,165 A 20 20 0 0 1 345,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    
+                    <!-- Angle labels inside triangle -->
+                    <text x="200" y="90" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">x + 30</text>
+                    <text x="110" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">2x + 20</text>
+                    <text x="330" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">3x - 20</text>
+                  </svg>
+                </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 16: Mini Whiteboards - Triangle Angles (Set 2)
+      {
+        timer: { min: 1, sec: 0 },
+        render: () => `
+          <section class="card example-card">
+            <h1>Mini Whiteboards</h1>
+            <p><strong>Form an equation in terms of \\(x\\).</strong></p>
+          </section>
+
+          ${renderTwoColumnExamples(
+            {
+              title: '3.',
+              content: `
+                <p style="font-size: 18px; margin-bottom: 15px;">The angles of a triangle are \\(4x - 5\\), \\(3x + 15\\), and \\(2x + 10\\).</p>
+                <div style="text-align: center;">
+                  <svg width="400" height="200" viewBox="0 0 400 200">
+                    <polygon points="80,170 200,40 360,170" fill="none" stroke="#2c3e50" stroke-width="3"/>
+                    
+                    <!-- Blue arcs inside triangle at each vertex -->
+                    <path d="M 205,55 A 20 20 0 0 0 190,65" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 100,165 A 20 20 0 0 0 95,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 340,165 A 20 20 0 0 1 345,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    
+                    <!-- Angle labels inside triangle -->
+                    <text x="200" y="90" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">4x - 5</text>
+                    <text x="110" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">3x + 15</text>
+                    <text x="330" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">2x + 10</text>
+                  </svg>
+                </div>`
+            },
+            {
+              title: '4.',
+              content: `
+                <p style="font-size: 18px; margin-bottom: 15px;">The angles of a triangle are \\(6x\\), \\(4x - 12\\), and \\(2x + 12\\).</p>
+                <div style="text-align: center;">
+                  <svg width="400" height="200" viewBox="0 0 400 200">
+                    <polygon points="80,170 200,40 360,170" fill="none" stroke="#2c3e50" stroke-width="3"/>
+                    
+                    <!-- Blue arcs inside triangle at each vertex -->
+                    <path d="M 205,55 A 20 20 0 0 0 190,65" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 100,165 A 20 20 0 0 0 95,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    <path d="M 340,165 A 20 20 0 0 1 345,150" fill="none" stroke="#3498db" stroke-width="2"/>
+                    
+                    <!-- Angle labels inside triangle -->
+                    <text x="200" y="90" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">6x</text>
+                    <text x="110" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">4x - 12</text>
+                    <text x="330" y="155" font-family="Times New Roman" font-size="22" font-style="italic" text-anchor="middle">2x + 12</text>
+                  </svg>
+                </div>`
+            }
+          )}
+        `
+      },
+
+      // Slide 17: Final Review
+      {
+        timer: null,
+        render: () => `
+          <section class="review-slide">
+            <div class="review-title">📝 Core Knowledge Review</div>
+
+            <div class="review-box">
+              <strong>Expressions, equations, and solving</strong><br><br>
+              An <strong>algebraic expression</strong> contains numbers, variables, and operations, but it does not have an equals sign. For example: \\(3x + 7\\)<br><br>
+              An <strong>equation</strong> shows that two expressions are equal and always contains an equals sign. For example: \\(3x + 7 = 25\\)<br><br>
+              <strong>To form an equation from a word problem:</strong><br>
+              • Choose a variable for the unknown (usually \\(x\\))<br>
+              • Write an expression for each quantity<br>
+              • Use the total or relationship to create an equation<br><br>
+              Sometimes you must use other areas of maths knowledge such as perimeter, area, or angle rules to help form the equation correctly.<br><br>
+              <strong>When a question asks you to solve for \\(x\\):</strong><br>
+              • Isolate \\(x\\) (make \\(x\\) the subject)<br>
+              • Leave \\(x\\) on one side and a number on the other side<br>
+              • The answer may be a whole number or a fraction<br>
+              • Check by substituting your value back into the equation — both sides should be equal
+            </div>
+
+            <div class="review-box">
+              <strong>Worked Example using PERIMETER</strong><br><br>
+              <div style="text-align: center; margin: 20px 0;">
+                <svg width="340" height="220" viewBox="0 0 340 220">
+                  <!-- Rectangle -->
+                  <rect x="60" y="40" width="200" height="120" fill="none" stroke="#2c3e50" stroke-width="3"/>
+                  
+                  <!-- Labels -->
+                  <!-- Bottom label (6x - 3) -->
+                  <text x="160" y="185" font-family="Times New Roman" font-size="20" font-style="italic" text-anchor="middle">6x - 3</text>
+                  
+                  <!-- Right label (2x + 4) -->
+                  <text x="280" y="105" font-family="Times New Roman" font-size="20" font-style="italic" text-anchor="start">2x + 4</text>
+                </svg>
+              </div>
+              Given that the perimeter is 56 cm.<br><br>
+              
+              <strong>Part A – Form an expression for the perimeter</strong><br>
+              \\(2(6x - 3) + 2(2x + 4)\\)<br><br>
+              
+              <strong>Part B – Form the equation</strong><br>
+              \\(2(6x - 3) + 2(2x + 4) = 56\\)<br><br>
+              
+              <strong>Part C – Solve the equation to find \\(x\\)</strong><br>
+              <div style="font-family: 'Times New Roman', Times, serif; font-size: 18px; line-height: 1.8;">
+                <div class="equation-aligned" style="margin-left: 20px;">
+                  <div class="eq-left">\\(2(6x - 3) + 2(2x + 4)\\)</div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">56</div>
+                  
+                  <div class="eq-left">\\(12x - 6 + 4x + 8\\)</div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">56</div>
+                  
+                  <div class="eq-left">\\(16x + 2\\)</div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">56</div>
+                  
+                  <div class="eq-left">\\(16x\\)</div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">54</div>
+                  
+                  <div class="eq-left">\\(x\\)</div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">\\(\\frac{54}{16}\\)</div>
+                  
+                  <div class="eq-left">\\(x\\)</div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">\\(\\frac{27}{8}\\)</div>
+                </div>
+              </div><br>
+              
+              <strong>Part D – Check the answer</strong><br>
+              Substitute \\(x = \\frac{27}{8}\\) into \\(2(6x - 3) + 2(2x + 4)\\):<br>
+              <div style="font-family: 'Times New Roman', Times, serif; font-size: 18px; line-height: 1.8;">
+                <div class="equation-aligned" style="margin-left: 20px; margin-top: 10px;">
+                  <div class="eq-left">\\(2(6 \\times \\frac{27}{8} - 3) + 2(2 \\times \\frac{27}{8} + 4)\\)</div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">\\(2(\\frac{162}{8} - 3) + 2(\\frac{54}{8} + 4)\\)</div>
+                  
+                  <div class="eq-left"></div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">\\(2(\\frac{162}{8} - \\frac{24}{8}) + 2(\\frac{54}{8} + \\frac{32}{8})\\)</div>
+                  
+                  <div class="eq-left"></div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">\\(2(\\frac{138}{8}) + 2(\\frac{86}{8})\\)</div>
+                  
+                  <div class="eq-left"></div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">\\(\\frac{276}{8} + \\frac{172}{8}\\)</div>
+                  
+                  <div class="eq-left"></div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">\\(\\frac{448}{8}\\)</div>
+                  
+                  <div class="eq-left"></div>
+                  <div class="eq-equals">\\(=\\)</div>
+                  <div class="eq-right">56 ✓</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="apply-task">
+              <h2>Independent Apply Task</h2>
+              <p>Complete all questions on the worksheet, showing all working clearly.</p>
+            </div>
+          </section>
+        `
+      }
+    ];
+
+    /* ============================================================
+      SLIDE NAVIGATION STATE
+    ============================================================ */
+    const maxSlide = slides.length - 1;
+    let currentSlide = 0;
+
+    function buildDropdown() {
+      slideSelect.innerHTML = "";
+      slides.forEach((_, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `Slide ${i + 1}`;
+        slideSelect.appendChild(opt);
+      });
+    }
+    buildDropdown();
+
+    function updateNavUI() {
+      prevBtn.classList.toggle('disabled', currentSlide === 0);
+      nextBtn.classList.toggle('disabled', currentSlide === maxSlide);
+      pageInfo.textContent = `Slide ${currentSlide + 1} of ${maxSlide + 1}`;
+      slideSelect.value = String(currentSlide);
+    }
+
+    function renderSlide() {
+      const t = slides[currentSlide].timer;
+      if (t) {
+        timerWidget.classList.remove('hidden');
+        setTimerTo(t.min, t.sec);
+      } else {
+        timerWidget.classList.add('hidden');
+        pauseTimer();
+      }
+
+      slideMount.innerHTML = slides[currentSlide].render();
+      if (window.MathJax?.typesetPromise) MathJax.typesetPromise();
+      updateNavUI();
+      resizeCanvas();
+      restoreDrawingForSlide(currentSlide);
+    }
+
+    function changeSlideTo(target) {
+      if (target < 0 || target > maxSlide) return;
+      saveCurrentSlideDrawing();
+      currentSlide = target;
+      renderSlide();
+    }
+
+    prevBtn.addEventListener('click', () => changeSlideTo(currentSlide - 1));
+    nextBtn.addEventListener('click', () => changeSlideTo(currentSlide + 1));
+    slideSelect.addEventListener('change', (e) => changeSlideTo(parseInt(e.target.value, 10) || 0));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlideTo(currentSlide - 1); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); changeSlideTo(currentSlide + 1); }
+    });
+
+    /* ============================================================
+      DRAWING SYSTEM
+    ============================================================ */
+    const canvas = document.getElementById('drawCanvas');
+    const contentEl = document.querySelector('.content');
+    const ctx = canvas.getContext('2d');
+
+    const blackPenBtn = document.getElementById('blackPenBtn');
+    const greenPenBtn = document.getElementById('greenPenBtn');
+    const redPenBtn = document.getElementById('redPenBtn');
+    const highlighterBtn = document.getElementById('highlighterBtn');
+    const eraserBtn = document.getElementById('eraserBtn');
+
+    const penSizeBtn = document.getElementById('penSizeBtn');
+    const eraserSizeBtn = document.getElementById('eraserSizeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    let drawingEnabled = false;
+    let isDrawing = false;
+    let currentTool = 'pen';
+    let currentColor = '#1a1a1a';
+
+    const slideDrawings = new Array(slides.length).fill(null);
+
+    const penSizes = [
+      { label: 'Small', value: 2 },
+      { label: 'Medium', value: 4 },
+      { label: 'Large', value: 8 }
+    ];
+    const eraserSizes = [
+      { label: 'Small', value: 10 },
+      { label: 'Medium', value: 20 },
+      { label: 'Large', value: 40 }
+    ];
+    const highlighterSize = 30;
+    
+    let penSizeIndex = 1;
+    let eraserSizeIndex = 1;
+
+    function currentPenSize() { return penSizes[penSizeIndex].value; }
+    function currentEraserSize() { return eraserSizes[eraserSizeIndex].value; }
+
+    function updateSizeLabels() {
+      penSizeBtn.textContent = `Pen size: ${penSizes[penSizeIndex].label} ▾`;
+      eraserSizeBtn.textContent = `Eraser size: ${eraserSizes[eraserSizeIndex].label} ▾`;
+    }
+    updateSizeLabels();
+
+    function enableDrawing(enable) {
+      drawingEnabled = enable;
+      canvas.style.pointerEvents = enable ? 'auto' : 'none';
+    }
+
+    function setActiveToolButton(btn) {
+      [blackPenBtn, greenPenBtn, redPenBtn, highlighterBtn, eraserBtn].forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    blackPenBtn.addEventListener('click', () => {
+      currentTool = 'pen';
+      currentColor = '#1a1a1a';
+      enableDrawing(true);
+      setActiveToolButton(blackPenBtn);
+    });
+
+    greenPenBtn.addEventListener('click', () => {
+      currentTool = 'pen';
+      currentColor = '#27ae60';
+      enableDrawing(true);
+      setActiveToolButton(greenPenBtn);
+    });
+
+    redPenBtn.addEventListener('click', () => {
+      currentTool = 'pen';
+      currentColor = '#e74c3c';
+      enableDrawing(true);
+      setActiveToolButton(redPenBtn);
+    });
+
+    highlighterBtn.addEventListener('click', () => {
+      currentTool = 'highlighter';
+      currentColor = '#ffeb3b';
+      enableDrawing(true);
+      setActiveToolButton(highlighterBtn);
+    });
+
+    eraserBtn.addEventListener('click', () => {
+      currentTool = 'eraser';
+      enableDrawing(true);
+      setActiveToolButton(eraserBtn);
+    });
+
+    penSizeBtn.addEventListener('click', () => {
+      penSizeIndex = (penSizeIndex + 1) % penSizes.length;
+      updateSizeLabels();
+    });
+
+    eraserSizeBtn.addEventListener('click', () => {
+      eraserSizeIndex = (eraserSizeIndex + 1) % eraserSizes.length;
+      updateSizeLabels();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      clearCanvas();
+      slideDrawings[currentSlide] = null;
+    });
+
+    function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+    function saveCurrentSlideDrawing() {
+      slideDrawings[currentSlide] = canvas.toDataURL('image/png');
+    }
+
+    function restoreDrawingForSlide(index) {
+      ctx.globalCompositeOperation = 'source-over';
+      clearCanvas();
+      const dataUrl = slideDrawings[index];
+      if (!dataUrl) return;
+      const img = new Image();
+      img.onload = () => {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.src = dataUrl;
+    }
+
+    function resizeCanvas() {
+      const rect = contentEl.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      restoreDrawingForSlide(currentSlide);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function startDraw(x, y) {
+      if (!drawingEnabled) return;
+      isDrawing = true;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    }
+
+    function drawLine(x, y) {
+      if (!isDrawing) return;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (currentTool === 'eraser') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = currentEraserSize();
+        ctx.globalAlpha = 1.0;
+      } else if (currentTool === 'highlighter') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.3;
+        ctx.strokeStyle = '#ffeb3b';
+        ctx.lineWidth = highlighterSize;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1.0;
+        ctx.strokeStyle = currentColor;
+        ctx.lineWidth = currentPenSize();
+      }
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+
+    function stopDraw() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      ctx.closePath();
+      saveCurrentSlideDrawing();
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      startDraw(e.clientX - rect.left, e.clientY - rect.top);
+    });
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      drawLine(e.clientX - rect.left, e.clientY - rect.top);
+    });
+    canvas.addEventListener('mouseup', stopDraw);
+    canvas.addEventListener('mouseleave', stopDraw);
+
+    canvas.addEventListener('touchstart', (e) => {
+      const touch = e.touches[0];
+      const rect = canvas.getBoundingClientRect();
+      startDraw(touch.clientX - rect.left, touch.clientY - rect.top);
+      e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      const touch = e.touches[0];
+      const rect = canvas.getBoundingClientRect();
+      drawLine(touch.clientX - rect.left, touch.clientY - rect.top);
+      e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', stopDraw);
+    canvas.addEventListener('touchcancel', stopDraw);
+
+    /* ============================================================
+      TIMER SYSTEM
+    ============================================================ */
+    let timerInterval = null;
+    let timerRemainingSeconds = 60;
+    let timerSetSeconds = 60;
+
+    function clamp(num, min, max) { return Math.min(max, Math.max(min, num)); }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function renderTimer() {
+      const m = Math.floor(timerRemainingSeconds / 60);
+      const s = timerRemainingSeconds % 60;
+      timerDisplay.textContent = `${pad2(m)}:${pad2(s)}`;
+    }
+
+    function readInputsAsSeconds() {
+      const min = clamp(parseInt(timerMinInput.value, 10) || 0, 0, 999);
+      const sec = clamp(parseInt(timerSecInput.value, 10) || 0, 0, 59);
+      timerMinInput.value = String(min);
+      timerSecInput.value = String(sec);
+      return (min * 60) + sec;
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      const inputSeconds = readInputsAsSeconds();
+      const shouldUseInputs =
+        timerRemainingSeconds === 0 ||
+        timerRemainingSeconds === timerSetSeconds;
+
+      if (shouldUseInputs) {
+        timerSetSeconds = inputSeconds || 0;
+        timerRemainingSeconds = timerSetSeconds;
+      }
+
+      stopTimerInterval();
+      timerInterval = setInterval(() => {
+        if (timerRemainingSeconds > 0) {
+          timerRemainingSeconds -= 1;
+          renderTimer();
+        } else {
+          stopTimerInterval();
+        }
+      }, 1000);
+
+      renderTimer();
+    }
+
+    function pauseTimer() { stopTimerInterval(); }
+
+    function resetTimer() {
+      stopTimerInterval();
+      timerRemainingSeconds = timerSetSeconds;
+      timerMinInput.value = String(Math.floor(timerSetSeconds / 60));
+      timerSecInput.value = String(timerSetSeconds % 60);
+      renderTimer();
+    }
+
+    function setTimerTo(min, sec) {
+      stopTimerInterval();
+      min = clamp(parseInt(min, 10) || 0, 0, 999);
+      sec = clamp(parseInt(sec, 10) || 0, 0, 59);
+
+      timerMinInput.value = String(min);
+      timerSecInput.value = String(sec);
+
+      timerSetSeconds = (min * 60) + sec;
+      timerRemainingSeconds = timerSetSeconds;
+      renderTimer();
+    }
+
+    timerStartBtn.addEventListener('click', startTimer);
+    timerPauseBtn.addEventListener('click', pauseTimer);
+    timerResetBtn.addEventListener('click', resetTimer);
+
+    function onInputsChanged() {
+      const secs = readInputsAsSeconds();
+      timerSetSeconds = secs;
+      if (!timerInterval) {
+        timerRemainingSeconds = timerSetSeconds;
+        renderTimer();
+      }
+    }
+    timerMinInput.addEventListener('input', onInputsChanged);
+    timerSecInput.addEventListener('change', onInputsChanged);
+    timerSecInput.addEventListener('input', onInputsChanged);
+    timerMinInput.addEventListener('change', onInputsChanged);
+
+    renderTimer();
+
+    /* ============================================================
+      DRAGGABLE TIMER
+    ============================================================ */
+    const TIMER_POS_KEY = 'timerWidgetPosition_v3';
+
+    function loadTimerPosition() {
+      try {
+        const raw = localStorage.getItem(TIMER_POS_KEY);
+        if (!raw) return;
+        const pos = JSON.parse(raw);
+        if (typeof pos?.left !== 'number' || typeof pos?.top !== 'number') return;
+        timerWidget.style.left = `${pos.left}px`;
+        timerWidget.style.top = `${pos.top}px`;
+      } catch {}
+    }
+
+    function saveTimerPosition(left, top) {
+      localStorage.setItem(TIMER_POS_KEY, JSON.stringify({ left, top }));
+    }
+
+    function makeDraggableAbsolute(el, onSave) {
+      let dragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      el.addEventListener('mousedown', (e) => {
+        const tag = e.target.tagName.toLowerCase();
+        if (tag === 'input' || tag === 'button') return;
+
+        dragging = true;
+        const rect = el.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const parentRect = contentEl.getBoundingClientRect();
+
+        let left = e.clientX - parentRect.left - offsetX;
+        let top = e.clientY - parentRect.top - offsetY;
+
+        left = clamp(left, 0, parentRect.width - el.offsetWidth);
+        top = clamp(top, 0, parentRect.height - el.offsetHeight);
+
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        const left = parseFloat(el.style.left) || 0;
+        const top = parseFloat(el.style.top) || 0;
+        if (onSave) onSave(left, top);
+      });
+    }
+
+    loadTimerPosition();
+    makeDraggableAbsolute(timerWidget, saveTimerPosition);
+
+    /* ============================================================
+      FULLSCREEN
+    ============================================================ */
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    /* ============================================================
+      INIT
+    ============================================================ */
+    renderSlide();
+  </script>
+</body>
+</html>
